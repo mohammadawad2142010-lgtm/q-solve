@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -16,50 +17,131 @@ main{max-width:450px;margin:30px auto;padding:15px}
 .card{background:#151d35;padding:22px;border-radius:18px;margin-bottom:20px}
 textarea{width:100%;padding:15px;border:1px solid #356767;border-radius:12px;background:#0b1020;color:#fff;font-size:16px;resize:vertical;height:120px}
 button{width:100%;padding:15px;border:0;border-radius:12px;background:#13b9e8;color:#071323;font-weight:bold;font-size:17px;cursor:pointer;margin-top:12px}
+button:disabled{opacity:.6;cursor:wait}
 .btn-secondary{background:#263858;color:#13b9e8;font-size:14px;padding:8px;margin-top:8px}
-.result{margin-top:15px;background:#1e2942;padding:15px;border-radius:12px;border-right:4px solid #13b9e8;line-height:1.6;display:none}
+.upload{display:block;text-align:center;background:#263858;color:#13b9e8;padding:14px;border-radius:12px;margin-top:12px;cursor:pointer}
+.upload input{display:none}
+#preview{display:none;max-width:100%;max-height:240px;margin:12px auto 0;border-radius:12px}
+.result{margin-top:15px;background:#1e2942;padding:15px;border-radius:12px;border-right:4px solid #13b9e8;line-height:1.9;white-space:pre-wrap;display:none;overflow-wrap:anywhere}
+#status{color:#aebbd0;font-size:14px;text-align:center;margin-top:10px}
 </style>
 </head>
 <body>
 <header>
 <div class="logo">Q-SOLVE</div>
-<div class="badge">مجاني بالكامل 🚀</div>
+<div class="badge">مساعدك الدراسي 🚀</div>
 </header>
 <main>
 <div class="hero">
 <h2>مساعدك الدراسي الذكي</h2>
-<p>اكتب سؤالك واحصل على الإجابة والشرح الفوري مجاناً</p>
+<p>اكتب سؤالك أو ارفع صورة واحصل على الإجابة والشرح</p>
 </div>
-
 <div class="card">
 <h3>اطرح سؤالك</h3>
 <textarea id="question" placeholder="اكتب سؤالك الدراسي هنا..."></textarea>
-<button onclick="solve()">احصل على الحل</button>
+<label class="upload">
+📷 اختر صورة السؤال
+<input id="imageInput" type="file" accept="image/png,image/jpeg,image/webp">
+</label>
+<img id="preview" alt="معاينة صورة السؤال">
+<button id="solveBtn" onclick="solve()">احصل على الحل</button>
+<div id="status"></div>
 <div class="result" id="result">
 <div id="resultText"></div>
 <button class="btn-secondary" onclick="copyResult()">📋 نسخ الإجابة</button>
 </div>
 </div>
 </main>
-
 <script>
-function solve() {
-let q = document.getElementById('question').value.trim();
-let resBox = document.getElementById('result');
-let resText = document.getElementById('resultText');
-if(!q) { alert('الرجاء كتابة السؤال أولاً'); return; }
-resBox.style.display = 'block';
-resText.textContent = 'جاري تحليل السؤال ومعالجته... (سيتم ربط الذكاء الاصطناعي قريباً لعرض الإجابة الفورية)';
+// ضع رابط Cloudflare Worker بعد إنشائه
+const API_URL = "PUT_YOUR_WORKER_URL_HERE";
+let selectedImage = null;
+const imageInput = document.getElementById("imageInput");
+const preview = document.getElementById("preview");
+
+imageInput.addEventListener("change", () => {
+  const file = imageInput.files[0];
+  selectedImage = null;
+  if (!file) {
+    preview.style.display = "none";
+    return;
+  }
+  const allowed = ["image/jpeg", "image/png", "image/webp"];
+  if (!allowed.includes(file.type)) {
+    alert("اختر صورة JPG أو PNG أو WEBP");
+    imageInput.value = "";
+    preview.style.display = "none";
+    return;
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    alert("حجم الصورة يجب ألا يتجاوز 5 ميجابايت");
+    imageInput.value = "";
+    preview.style.display = "none";
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = () => {
+    selectedImage = reader.result;
+    preview.src = selectedImage;
+    preview.style.display = "block";
+  };
+  reader.readAsDataURL(file);
+});
+
+async function solve() {
+  const question = document.getElementById("question").value.trim();
+  const result = document.getElementById("result");
+  const resultText = document.getElementById("resultText");
+  const status = document.getElementById("status");
+  const button = document.getElementById("solveBtn");
+
+  if (!question && !selectedImage) {
+    alert("اكتب السؤال أو اختر صورة أولاً");
+    return;
+  }
+  if (API_URL.includes("PUT_YOUR_WORKER_URL_HERE")) {
+    alert("لم يتم إعداد رابط خدمة الذكاء الاصطناعي بعد");
+    return;
+  }
+
+  button.disabled = true;
+  result.style.display = "block";
+  resultText.textContent = "جاري تحليل السؤال والصورة...";
+  status.textContent = "قد يستغرق الحل عدة ثوانٍ";
+
+  try {
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        question: question,
+        image: selectedImage
+      })
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.error || "تعذر الحصول على الإجابة");
+    }
+    resultText.textContent = data.answer;
+    status.textContent = "تم تحليل السؤال";
+  } catch (error) {
+    resultText.textContent =
+      "تعذر الاتصال بخدمة الحل. حاول مرة أخرى لاحقاً.";
+    status.textContent = "";
+  } finally {
+    button.disabled = false;
+  }
 }
 
-function copyResult() {
-let text = document.getElementById('resultText').textContent;
-navigator.clipboard.writeText(text);
-alert('تم نسخ الإجابة بنجاح!');
+async function copyResult() {
+  const text = document.getElementById("resultText").textContent;
+  try {
+    await navigator.clipboard.writeText(text);
+    alert("تم نسخ الإجابة بنجاح!");
+  } catch {
+    alert("تعذر النسخ من المتصفح.");
+  }
 }
 </script>
 </body>
-  </html>
-
-
-  
+</html>
