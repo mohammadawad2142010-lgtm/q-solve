@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Q-Solve</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1020;color:white;font-family:Arial}
+header{background:#151d35;padding:20px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:25px;font-weight:bold;color:#65d9ff}
+.price{background:#263858;padding:10px;border-radius:20px}
+main{max-width:650px;margin:30px auto;padding:15px}
+.hero{text-align:center;margin-bottom:25px}
+.hero p{color:#aebbd0}
+.card{background:#151d35;padding:22px;border-radius:18px;margin-bottom:20px}
+textarea,input{width:100%;padding:15px;border:1px solid #354767;border-radius:12px;background:#0b1020;color:white;font-size:16px;margin-top:12px}
+textarea{height:140px}
+button{width:100%;padding:15px;border:0;border-radius:12px;background:#13b9e8;color:#071323;font-weight:bold;font-size:17px;margin-top:15px}
+.result{line-height:1.8;margin-top:15px}
+small{color:#aebbd0}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">Q-SOLVE</div>
+<div class="price">20 جنيه / حالة</div>
+</header>
+<main>
+<div class="hero">
+<h1>مساعدك الدراسي الذكي</h1>
+<p>اكتب سؤالك واحصل على المساعدة والشرح.</p>
+</div>
+<div class="card">
+<h3>حل سؤال جديد</h3>
+<textarea id="question" placeholder="اكتب السؤال هنا..."></textarea>
+<button onclick="solve()">إرسال السؤال</button>
+<div class="result" id="result"></div>
+</div>
+<div class="card">
+<h3>تفعيل حالة جديدة</h3>
+<p>السعر: 20 جنيه</p>
+<p>رقم استقبال الدفع:</p>
+<input value="01130971588" readonly>
+<small>التفعيل بعد مراجعة الدفع يدويًا.</small>
+<input id="reference" placeholder="رقم العملية">
+<button onclick="requestPayment()">إرسال طلب التفعيل</button>
+<div id="paymentStatus"></div>
+</div>
+</main>
+<script>
+function solve(){
+let q=document.getElementById('question').value.trim();
+let r=document.getElementById('result');
+if(!q){r.textContent='اكتب السؤال أولاً';return;}
+r.textContent='تم استلام سؤالك. يلزم ربط محرك ذكاء اصطناعي لتوليد الحل.';
+}
+function requestPayment(){
+let ref=document.getElementById('reference').value.trim();
+document.getElementById('paymentStatus').textContent=
+ref?'تم إرسال طلب التفعيل للمراجعة.':'اكتب رقم العملية أولاً.';
+}
+</script>
+</body>
+  </html>
+  
