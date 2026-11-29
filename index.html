@@ -9,7 +9,7 @@
 body{margin:0;background:#0b0f20;color:#fff;font-family:Arial}
 header{background:#151d35;padding:20px;display:flex;justify-content:space-between;align-items:center}
 .logo{font-size:25px;font-weight:bold;color:#4e6dff}
-.price{background:#263858;padding:10px;border-radius:20px}
+.badge{background:#13b9e8;color:#071323;padding:8px 15px;border-radius:20px;font-weight:bold;font-size:14px}
 main{max-width:450px;margin:30px auto;padding:15px}
 .hero{text-align:center;margin-bottom:25px}
 .hero p{color:#aebbd0}
@@ -18,42 +18,27 @@ textarea{width:100%;padding:15px;border:1px solid #356767;border-radius:12px;bac
 button{width:100%;padding:15px;border:0;border-radius:12px;background:#13b9e8;color:#071323;font-weight:bold;font-size:17px;cursor:pointer;margin-top:12px}
 .btn-secondary{background:#263858;color:#13b9e8;font-size:14px;padding:8px;margin-top:8px}
 .result{margin-top:15px;background:#1e2942;padding:15px;border-radius:12px;border-right:4px solid #13b9e8;line-height:1.6;display:none}
-small{color:#aebbd0}
 </style>
 </head>
 <body>
 <header>
 <div class="logo">Q-SOLVE</div>
-<div class="price">20 جنيه / حالة</div>
+<div class="badge">مجاني بالكامل 🚀</div>
 </header>
 <main>
 <div class="hero">
 <h2>مساعدك الدراسي الذكي</h2>
-<p>اكتب سؤالك واحصل على المساعدة والشرح الفوري</p>
+<p>اكتب سؤالك واحصل على الإجابة والشرح الفوري مجاناً</p>
 </div>
 
 <div class="card">
-<h3>حل سؤال جديد</h3>
-<textarea id="question" placeholder="اكتب السؤال هنا..."></textarea>
-<button onclick="solve()">إرسال السؤال</button>
+<h3>اطرح سؤالك</h3>
+<textarea id="question" placeholder="اكتب سؤالك الدراسي هنا..."></textarea>
+<button onclick="solve()">احصل على الحل</button>
 <div class="result" id="result">
 <div id="resultText"></div>
 <button class="btn-secondary" onclick="copyResult()">📋 نسخ الإجابة</button>
 </div>
-</div>
-
-<div class="card">
-<h3>تفعيل حالة جديدة</h3>
-<p>السعر: 20 جنيه</p>
-<p>رقم استقبال الدفع:</p>
-<div style="display:flex;gap:10px;">
-<input id="payNumber" value="01130971588" readonly style="width:100%;padding:12px;border:1px solid #356767;border-radius:12px;background:#0b1020;color:#fff;font-size:16px;text-align:center;">
-<button onclick="copyPayNumber()" style="width:90px;margin-top:0;background:#263858;color:#13b9e8;font-size:14px;">نسخ</button>
-</div>
-<small style="display:block;margin-top:8px;">التفعيل بعد مراجعة الدفع يدوياً.</small>
-<input id="reference" placeholder="رقم العملية" style="width:100%;padding:12px;border:1px solid #356767;border-radius:12px;background:#0b1020;color:#fff;font-size:16px;margin-top:12px;">
-<button onclick="requestPayment()">إرسال طلب التفعيل</button>
-<div id="paymentStatus" style="margin-top:10px;color:#13b9e8;font-size:14px;text-align:center;"></div>
 </div>
 </main>
 
@@ -62,9 +47,9 @@ function solve() {
 let q = document.getElementById('question').value.trim();
 let resBox = document.getElementById('result');
 let resText = document.getElementById('resultText');
-if(!q) { alert('اكتب السؤال أولاً'); return; }
+if(!q) { alert('الرجاء كتابة السؤال أولاً'); return; }
 resBox.style.display = 'block';
-resText.textContent = 'تم استلام سؤالك. يقوم وسيط مساعد ذكاء اصطناعي بمعالجة السؤال... (سيتم ربط الإجابة الحقيقية قريباً)';
+resText.textContent = 'جاري تحليل السؤال ومعالجته... (سيتم ربط الذكاء الاصطناعي قريباً لعرض الإجابة الفورية)';
 }
 
 function copyResult() {
@@ -72,20 +57,7 @@ let text = document.getElementById('resultText').textContent;
 navigator.clipboard.writeText(text);
 alert('تم نسخ الإجابة بنجاح!');
 }
-
-function copyPayNumber() {
-let copyText = document.getElementById('payNumber');
-copyText.select();
-navigator.clipboard.writeText(copyText.value);
-alert('تم نسخ رقم الدفع: ' + copyText.value);
-}
-
-function requestPayment() {
-let ref = document.getElementById('reference').value.trim();
-let status = document.getElementById('paymentStatus');
-if(!ref) { alert('اكتب رقم العملية أولاً'); return; }
-status.textContent = 'تم إرسال طلب التفعيل بنجاح! جاري المراجعة.';
-}
 </script>
 </body>
-</html>
+  </html>
+  
