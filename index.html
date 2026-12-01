@@ -31,60 +31,76 @@ button:disabled{opacity:.6;cursor:wait}
 <div class="logo">Q-SOLVE</div>
 <div class="badge">مساعدك الدراسي 🚀</div>
 </header>
+
 <main>
 <div class="hero">
 <h2>مساعدك الدراسي الذكي</h2>
 <p>اكتب سؤالك أو ارفع صورة واحصل على الإجابة والشرح</p>
 </div>
+
 <div class="card">
 <h3>اطرح سؤالك</h3>
 <textarea id="question" placeholder="اكتب سؤالك الدراسي هنا..."></textarea>
+
 <label class="upload">
 📷 اختر صورة السؤال
 <input id="imageInput" type="file" accept="image/png,image/jpeg,image/webp">
 </label>
+
 <img id="preview" alt="معاينة صورة السؤال">
+
 <button id="solveBtn" onclick="solve()">احصل على الحل</button>
 <div id="status"></div>
+
 <div class="result" id="result">
 <div id="resultText"></div>
 <button class="btn-secondary" onclick="copyResult()">📋 نسخ الإجابة</button>
 </div>
 </div>
 </main>
+
 <script>
-// ضع رابط Cloudflare Worker بعد إنشائه
-const API_URL = "PUT_YOUR_WORKER_URL_HERE";
+// الاتصال بخدمة الذكاء الاصطناعي على Netlify
+const API_URL = "/.netlify/functions/solve";
+
 let selectedImage = null;
+
 const imageInput = document.getElementById("imageInput");
 const preview = document.getElementById("preview");
 
 imageInput.addEventListener("change", () => {
   const file = imageInput.files[0];
   selectedImage = null;
+
   if (!file) {
     preview.style.display = "none";
     return;
   }
+
   const allowed = ["image/jpeg", "image/png", "image/webp"];
+
   if (!allowed.includes(file.type)) {
     alert("اختر صورة JPG أو PNG أو WEBP");
     imageInput.value = "";
     preview.style.display = "none";
     return;
   }
+
   if (file.size > 5 * 1024 * 1024) {
     alert("حجم الصورة يجب ألا يتجاوز 5 ميجابايت");
     imageInput.value = "";
     preview.style.display = "none";
     return;
   }
+
   const reader = new FileReader();
+
   reader.onload = () => {
     selectedImage = reader.result;
     preview.src = selectedImage;
     preview.style.display = "block";
   };
+
   reader.readAsDataURL(file);
 });
 
@@ -99,10 +115,6 @@ async function solve() {
     alert("اكتب السؤال أو اختر صورة أولاً");
     return;
   }
-  if (API_URL.includes("PUT_YOUR_WORKER_URL_HERE")) {
-    alert("لم يتم إعداد رابط خدمة الذكاء الاصطناعي بعد");
-    return;
-  }
 
   button.disabled = true;
   result.style.display = "block";
@@ -112,21 +124,30 @@ async function solve() {
   try {
     const response = await fetch(API_URL, {
       method: "POST",
-      headers: {"Content-Type": "application/json"},
+      headers: {
+        "Content-Type": "application/json"
+      },
       body: JSON.stringify({
         question: question,
         image: selectedImage
       })
     });
+
     const data = await response.json();
+
     if (!response.ok) {
       throw new Error(data.error || "تعذر الحصول على الإجابة");
     }
-    resultText.textContent = data.answer;
+
+    resultText.textContent =
+      data.answer || data.reply || data.result || "لم تصل إجابة واضحة.";
+
     status.textContent = "تم تحليل السؤال";
+
   } catch (error) {
     resultText.textContent =
       "تعذر الاتصال بخدمة الحل. حاول مرة أخرى لاحقاً.";
+
     status.textContent = "";
   } finally {
     button.disabled = false;
@@ -135,6 +156,7 @@ async function solve() {
 
 async function copyResult() {
   const text = document.getElementById("resultText").textContent;
+
   try {
     await navigator.clipboard.writeText(text);
     alert("تم نسخ الإجابة بنجاح!");
